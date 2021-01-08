@@ -1,10 +1,10 @@
-The idea is to chroot into an environment with the driver that supports the GPU we want to trace, and then use `libwrapfake.so` to spoof it.
+The idea is to chroot into an environment with the driver that supports the GPU we want to trace, and then use `libwrapfake.so` to spoof GPU id and to prevent cmdstreams from being submitted to HW.
 
-This example uses Pixel 3 (Adreno 630) with Android 11 and we want to capture a cmdstream for Adreno 540 which is used by Pixel 2. With minor changes it should be applicable for other devices/drivers.
+This example uses Pixel 3 (Adreno 630) running Android 11 and the goal is to capture a cmdstream for Adreno 540 which is used by Pixel 2. With minor changes it should be applicable for other devices/drivers.
 
 1) Download the latest factory image for a device which has a GPU you want, images of Pixel devices should work well - https://developers.google.com/android/images
 
-2) Unpack `system.img` and `vendor.img` from nested archive.
+2) Unpack `system.img` and `vendor.img` from the archive.
 
 3) Unpack `system.img` and `vendor.img` themselves, for this you may need https://github.com/nlitsme/extfstools
 
@@ -13,7 +13,7 @@ ext2rd -l system.img ./:system
 ext2rd -l vendor.img ./:vendor
 ```
 
-4) Create a folder where you will chroot somewhere on your device and push `vendor/` and `system/*` there
+4) Create a folder, into which you will chroot, somewhere on your device and push `vendor/` and `system/*` there
 
 ```
 adb root
@@ -22,7 +22,7 @@ adb push vendor /some/path/pixel-2-root/
 adb push system/* /some/path/pixel-2-root/
 ```
 
-5) Now go to the `/some/path/pixel-2-root/`
+5) Go to the `/some/path/pixel-2-root/`
 
 ```
 ln -s /system/bin/ bin
@@ -39,9 +39,9 @@ mount --rbind /proc proc/
 # sdcard is necessary for libwrapfake to dump .rd
 mkdir sdcard
 
-# In newer Android libraries reside in apex files and mounted upon boot.
-# It is non-trivial to get shared libs themselves from factory image,
-# so it is easier to the ones in our system.
+# In newer Android libraries reside in apex files and are mounted upon boot.
+# It is non-trivial to get shared libs themselves from a factory image,
+# so it is easier to use the ones already existing in the system.
 cp -r /apex .
 
 cp -r /linkerconfig .
